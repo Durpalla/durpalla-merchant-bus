@@ -31,13 +31,13 @@ export default async function BookingDetails({ params }: { params: Promise<{ id:
       </div>
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_300px]">
         <section className="card p-5">
-          <h2 className="mb-4 font-bold">{copy.Trip}</h2>
+          <h2 className="mb-4 font-bold">{raw.activity ? "Reservation" : copy.Trip}</h2>
           <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-3">
             <div><dt className="text-slate-500">{copy.ref}</dt><dd className="font-semibold">{b.pnr}</dd></div>
             <div><dt className="text-slate-500">Booking ID</dt><dd className="font-semibold">{b.id}</dd></div>
             {b.date && <div><dt className="text-slate-500">{b.endDate ? "Check-in" : "Date"}</dt><dd className="font-semibold">{fmtDate(b.date)}{b.time ? ` · ${b.time}` : ""}</dd></div>}
             {b.endDate && <div><dt className="text-slate-500">Check-out</dt><dd className="font-semibold">{fmtDate(b.endDate)}</dd></div>}
-            {b.units.length > 0 && <div><dt className="text-slate-500">{copy.unitsCol}</dt><dd className="font-semibold">{b.units.join(", ")}</dd></div>}
+            {b.units.length > 0 && <div><dt className="text-slate-500">{raw.activity ? "Quantity" : copy.unitsCol}</dt><dd className="font-semibold">{b.units.join(", ")}</dd></div>}
             {b.guests && <div><dt className="text-slate-500">Guests</dt><dd className="font-semibold">{b.guests.adults} adult{b.guests.adults === 1 ? "" : "s"}{b.guests.children ? `, ${b.guests.children} child` : ""}</dd></div>}
             <div><dt className="text-slate-500">Status</dt><dd className="font-semibold capitalize">{b.rawStatus.replace(/_/g, " ")}</dd></div>
           </dl>

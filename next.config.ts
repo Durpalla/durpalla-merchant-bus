@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  ...(process.env.STOREFRONT_CONTAINER === "1" ? { output: "standalone" as const } : {}),
+  basePath: process.env.NEXT_PUBLIC_SHARED_SITE === "1" ? "/bus" : "",
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },

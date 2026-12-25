@@ -1,3 +1,4 @@
+import { ServiceMenu } from "@/components/ServiceMenu";
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
@@ -6,6 +7,8 @@ import { getSite } from "@/lib/site";
 import { SiteProvider } from "@/lib/site-context";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+
+export const dynamic = "force-dynamic";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
@@ -34,6 +37,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <SiteProvider value={merchant}>
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-2">Skip to content</a>
         <Header />
+        <ServiceMenu app="bus" />
         <main id="main" className="flex-1">{children}</main>
         <Footer />
         </SiteProvider>

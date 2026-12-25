@@ -25,6 +25,11 @@ function passengerOf(p: unknown): { name: string; meta?: string } {
 
 export function toView(b: BookingSummary | BookingDetail): BookingView {
   const v = legacyView(b);
+  if (b.activity) {
+    v.title = b.activity.name || b.vertical;
+    v.date = b.activity.date || v.date;
+    v.units = [String(b.activity.quantity) + (b.vertical === "entertainment" ? " tickets" : " guests")];
+  }
   // Typed fields from the API (route / room summaries, passengers[]) win over Booking::format() parsing.
   if (b.route) {
     v.title = [b.route.from, b.route.to].every(Boolean) ? `${b.route.from} → ${b.route.to}` : b.route.name || v.title;

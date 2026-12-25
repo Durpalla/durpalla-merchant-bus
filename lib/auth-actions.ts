@@ -1,4 +1,5 @@
 "use server";
+import { secureCookies } from "./cookie-security";
 import { cookies } from "next/headers";
 import { ApiError, TOKEN_COOKIE, sf } from "./storefront";
 import type { Customer } from "./account";
@@ -26,7 +27,7 @@ export async function verifyOtp(phone: string, code: string) {
   return run(async () => {
     const r = await sf<{ token: string; isNew?: boolean }>("auth/otp/verify", { method: "POST", body: { phone, code, deviceName: "web" } });
     (await cookies()).set(TOKEN_COOKIE, r.token, {
-      httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 30,
+      httpOnly: true, sameSite: "lax", secure: secureCookies(), path: "/", maxAge: 60 * 60 * 24 * 30,
     });
     return { isNew: Boolean(r.isNew) };
   });

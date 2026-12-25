@@ -1,4 +1,16 @@
 # Active context
 
 - 2026-10-20: Added Cursor token-saving rules, ignores and this memory bank.
-- Next: wire real API client (currently mock/fake data).
+- The storefront uses the tenant API.
+
+- Shared site mode mounts bus at /bus, hotel at /hotel and launch at /. Preserve Host and paths at the reverse proxy. The gateway supplies branding and enabled services.
+
+- Shared production hosting on 179 and 180 uses standalone containers. Tour catalogues use /tour and gateway-assigned services.
+
+- Local only. Website settings now drive the homepage slideshow, header and footer colors, social links, logo, favicon, contact details and policy pages. Shared-site builds and preview fixtures were tested locally. No production release.
+
+- Local preview changes only. Hide the service bar and retain gateway-based routing. /contact reads merchant contact details, coordinates or address. HTTP session cookies require a local API and STOREFRONT_LOCAL_HTTP=1 in preview builds.
+
+- Shared site uses merchant assignments for launch, bus, boat, stays, tour and entertainment. The root app handles /reserve and account checkout for boat, tour and entertainment. Keep all routes on the tenant host. Local testing only.
+
+- Production 179 and 180 use menu-20261225e and gateway 28210bd. Multi-service menus follow assigned verticals. Uploaded banners override service defaults. Both assets paths verified. Merchant gateway settings now use GatewayConstant. One live platform OTP received.
