@@ -14,3 +14,5 @@
 - Shared site uses merchant assignments for launch, bus, boat, stays, tour and entertainment. The root app handles /reserve and account checkout for boat, tour and entertainment. Keep all routes on the tenant host. Local testing only.
 
 - Production 179 and 180 use menu-20261225e and gateway 28210bd. Multi-service menus follow assigned verticals. Uploaded banners override service defaults. Both assets paths verified. Merchant gateway settings now use GatewayConstant. One live platform OTP received.
+
+- 2026-12-25: Upgraded bus storefront homepage (`Plus_Jakarta_Sans`, `StorefrontBanner`, `Icons.tsx`, `card-elevated`, `section-eyebrow`) with trust metrics strip, enhanced route/fleet/class cards, 3-step booking guide, promo offers, 4-pillar standard section, and group/charter concierge CTA band. Verified with `npm run build`.

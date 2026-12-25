@@ -6,45 +6,66 @@ import { Logo } from "./Logo";
 import { useSite } from "@/lib/site-context";
 
 const nav = [
-  { href: "/contact", label: "Contact" },
   { href: "/#routes", label: "Routes" },
   { href: "/search", label: "Schedules" },
   { href: "/#offers", label: "Offers" },
+  { href: "/contact", label: "Contact" },
 ];
 
 export function Header() {
   const merchant = useSite();
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+
   useEffect(() => {
     if (!open) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = previous; };
   }, [open]);
+
+  function handleNavClick(e: React.MouseEvent<HTMLAnchorElement>, href: string, closeDrawer = false) {
+    if (closeDrawer) setOpen(false);
+    if (href.startsWith("/#") && (pathname === "/" || pathname === "")) {
+      const target = document.getElementById(href.slice(2));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        window.history.replaceState(null, "", `#${href.slice(2)}`);
+      }
+    }
+  }
+
   return (
     <>
-    <header style={{ backgroundColor: merchant.chrome.topbar, color: merchant.chrome.topbarText }} className="no-print sticky top-0 z-40 border-b border-slate-200 bg-white">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:px-8">
-        <Logo />
-        <nav style={{ color: merchant.chrome.topbarText }} aria-label="Main" className="hidden items-center gap-7 text-sm font-medium text-slate-600 lg:flex">
-          {nav.map((n) => (
-            <Link key={n.href} href={n.href} className="hover:text-brand">{n.label}</Link>
-          ))}
-        </nav>
-        <div className="flex items-center gap-2">
-          <Link href="/account/bookings" className="btn-accent hidden !py-2 text-sm sm:inline-flex">My Bookings</Link>
-          <button
-            type="button"
-            className="grid h-10 w-10 place-items-center rounded-lg border border-slate-200 lg:hidden"
-            aria-label="Open menu" aria-expanded={open} aria-controls="mobile-menu"
-            onClick={() => setOpen(true)}
-          >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M3 6h18M3 12h18M3 18h18" /></svg>
-          </button>
+      <header style={{ backgroundColor: merchant.chrome.topbar, color: merchant.chrome.topbarText }} className="no-print sticky top-0 z-40 border-b border-slate-200 bg-white">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:px-8">
+          <Logo />
+          <nav style={{ color: merchant.chrome.topbarText }} aria-label="Main" className="hidden items-center gap-7 text-sm font-medium text-slate-600 lg:flex">
+            {nav.map((n) => (
+              <Link
+                key={n.href}
+                href={n.href}
+                onClick={(e) => handleNavClick(e, n.href)}
+                className={`transition hover:text-brand ${pathname === n.href ? "font-semibold text-brand" : ""}`}
+              >
+                {n.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="flex items-center gap-2">
+            <Link href="/account/bookings" className="btn-accent hidden !py-2 text-sm sm:inline-flex">My Bookings</Link>
+            <button
+              type="button"
+              className="grid h-10 w-10 place-items-center rounded-lg border border-slate-200 lg:hidden"
+              aria-label="Open menu" aria-expanded={open} aria-controls="mobile-menu"
+              onClick={() => setOpen(true)}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+            </button>
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" id="mobile-menu" aria-label="Menu">
           <button className="absolute inset-0 bg-slate-900/50" aria-label="Close menu" onClick={() => setOpen(false)} />
@@ -55,8 +76,12 @@ export function Header() {
             </div>
             <nav aria-label="Mobile" className="flex flex-col gap-1">
               {[...nav, { href: "/account", label: "My Account" }, { href: "/account/bookings", label: "My Bookings" }, { href: "/login", label: "Login" }].map((n) => (
-                <Link key={n.href + n.label} href={n.href} onClick={() => setOpen(false)}
-                  className={`rounded-lg px-3 py-3 font-medium hover:bg-brand-light ${pathname === n.href ? "bg-brand-light text-brand" : "text-slate-700"}`}>
+                <Link
+                  key={n.href + n.label}
+                  href={n.href}
+                  onClick={(e) => handleNavClick(e, n.href, true)}
+                  className={`rounded-lg px-3 py-3 font-medium hover:bg-brand-light ${pathname === n.href ? "bg-brand-light text-brand" : "text-slate-700"}`}
+                >
                   {n.label}
                 </Link>
               ))}
