@@ -1,6 +1,6 @@
 import { ServiceMenu } from "@/components/ServiceMenu";
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { merchantCssVars } from "@/lib/merchant";
 import { getSite } from "@/lib/site";
@@ -11,6 +11,11 @@ import { Footer } from "@/components/Footer";
 export const dynamic = "force-dynamic";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   const m = await getSite();
@@ -21,7 +26,11 @@ export async function generateMetadata(): Promise<Metadata> {
     description: m.seo.description || `Book ${m.name} bus tickets online. Choose your seat and pay securely.`,
     keywords: m.seo.keywords,
     icons: m.favicon ? { icon: m.favicon } : undefined,
-    openGraph: { siteName: m.name, type: "website", images: [m.seo.image || m.heroImage].filter((x): x is string => Boolean(x)) },
+    openGraph: {
+      siteName: m.name,
+      type: "website",
+      images: [m.seo.image || m.heroImage].filter((x): x is string => Boolean(x)),
+    },
   };
 }
 
@@ -32,14 +41,23 @@ export async function generateViewport(): Promise<Viewport> {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const merchant = await getSite();
   return (
-    <html lang={merchant.locale === "bn" ? "bn" : "en"} className={inter.variable} style={merchantCssVars(merchant) as React.CSSProperties}>
-      <body className="flex min-h-screen flex-col font-sans antialiased">
+    <html
+      lang={merchant.locale === "bn" ? "bn" : "en"}
+      className={`${inter.variable} ${jakarta.variable}`}
+      style={merchantCssVars(merchant) as React.CSSProperties}
+    >
+      <body className="flex min-h-screen flex-col font-sans antialiased selection:bg-brand-light selection:text-brand-dark">
         <SiteProvider value={merchant}>
-        <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-2">Skip to content</a>
-        <Header />
-        <ServiceMenu app="bus" />
-        <main id="main" className="flex-1">{children}</main>
-        <Footer />
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-brand-dark focus:shadow-lg"
+          >
+            Skip to content
+          </a>
+          <Header />
+          <ServiceMenu app="bus" />
+          <main id="main" className="flex-1">{children}</main>
+          <Footer />
         </SiteProvider>
       </body>
     </html>
