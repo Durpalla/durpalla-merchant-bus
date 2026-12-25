@@ -2,6 +2,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { requestOtp, verifyOtp } from "@/lib/auth-actions";
+import { sanitizeBdPhoneInput, sanitizeOtpInput } from "@/lib/input-sanitize";
 import { useSite } from "@/lib/site-context";
 import { copy } from "@/lib/copy";
 
@@ -19,18 +20,23 @@ export function LoginForm() {
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setErr("");
     if (step === "phone") {
-      if (!/^01\d{9}$/.test(phone)) return setErr("Enter a valid 11-digit mobile number.");
+      const cleanPhone = sanitizeBdPhoneInput(phone);
+      if (!cleanPhone) return setErr("Enter a valid 11-digit mobile number.");
       setBusy(true);
-      const r = await requestOtp(phone);
+      const r = await requestOtp(cleanPhone);
       setBusy(false);
       if (!r.ok) return setErr(r.message);
+      setPhone(cleanPhone);
       setStep("otp");
     } else {
-      if (!/^\d{4,6}$/.test(otp)) return setErr("Enter the code we sent you.");
+      const cleanPhone = sanitizeBdPhoneInput(phone);
+      const cleanOtp = sanitizeOtpInput(otp);
+      if (!cleanPhone) return setErr("Enter a valid 11-digit mobile number.");
+      if (!cleanOtp) return setErr("Enter the code we sent you.");
       setBusy(true);
-      const r = await verifyOtp(phone, otp);
+      const r = await verifyOtp(cleanPhone, cleanOtp);
       if (!r.ok) { setBusy(false); return setErr(r.code === "OTP_EXPIRED" ? "That code has expired. Request a new one." : r.message); }
-      router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : "/account");
+      router.replace(next && next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : "/account");
       router.refresh();
     }
   }
@@ -51,7 +57,7 @@ export function LoginForm() {
           <input id="otp" inputMode="numeric" autoComplete="one-time-code" className="field text-center text-2xl tracking-[0.5em]" maxLength={6} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))} />
           <div className="mt-2 flex justify-between text-sm font-semibold text-brand">
             <button type="button" onClick={() => setStep("phone")}>Change number</button>
-            <button type="button" disabled={busy} onClick={async () => { const r = await requestOtp(phone); setErr(r.ok ? "" : r.message); }}>Resend code</button>
+            <button type="button" disabled={busy} onClick={async () => { const cleanPhone = sanitizeBdPhoneInput(phone); if (!cleanPhone) return setErr("Enter a valid 11-digit mobile number."); const r = await requestOtp(cleanPhone); setErr(r.ok ? "" : r.message); }}>Resend code</button>
           </div>
         </div>
       )}
