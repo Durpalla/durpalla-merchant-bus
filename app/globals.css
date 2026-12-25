@@ -32,6 +32,19 @@ h1, h2, h3, .font-display {
   font-family: var(--font-display);
 }
 
+html[lang="bn"],
+html[lang="bn"] body,
+html[lang="bn"] h1,
+html[lang="bn"] h2,
+html[lang="bn"] h3,
+html[lang="bn"] .font-display {
+  font-family: var(--font-bangla), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+html[lang="bn"] body {
+  line-height: 1.65;
+}
+
 @layer base {
   *, ::before, ::after { border-color: var(--color-slate-200); }
 }
