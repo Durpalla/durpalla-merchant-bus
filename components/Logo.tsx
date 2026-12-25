@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useSite } from "@/lib/site-context";
 
-export function Logo({ light = false }: { light?: boolean }) {
+export function Logo({ light = false, mobile = false }: { light?: boolean; mobile?: boolean }) {
   const merchant = useSite();
   return (
     <Link href="/" className="flex items-center gap-2" aria-label={`${merchant.name} home`}>
@@ -14,7 +14,7 @@ export function Logo({ light = false }: { light?: boolean }) {
           {merchant.logo.text}
         </span>
       )}
-      <span className={`text-lg font-bold leading-tight ${light ? "text-white" : "text-brand"}`}>{merchant.shortName}</span>
+      <span style={{ color: light ? merchant.chrome.footerText : mobile ? undefined : merchant.chrome.topbarText }} className={`text-lg font-bold leading-tight ${light ? "text-white" : "text-brand"}`}>{merchant.shortName}</span>
     </Link>
   );
 }

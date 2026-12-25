@@ -1,3 +1,4 @@
+import { StorefrontBanner } from "@/components/StorefrontBanner";
 import Image from "next/image";
 import Link from "next/link";
 import { BookingForm } from "@/components/BookingForm";
@@ -7,7 +8,8 @@ import { amenityText, getCities, getContent, popularRoutes } from "@/lib/transpo
 
 export const revalidate = 300;
 
-const routeImages = ["/img/beach.jpg", "/img/ctg.jpg", "/img/tea.jpg", "/img/sea.jpg"];
+const imageRoot = process.env.NEXT_PUBLIC_SHARED_SITE === "1" ? "/bus" : "";
+const routeImages = [imageRoot + "/img/beach.jpg", imageRoot + "/img/ctg.jpg", imageRoot + "/img/tea.jpg", imageRoot + "/img/sea.jpg"];
 const nextWeek = () => new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
 
 export default async function Home() {
@@ -24,8 +26,8 @@ export default async function Home() {
   const date = nextWeek();
   return (
     <>
-      <section className="relative isolate">
-        <Image src={merchant.heroImage ?? "/img/bus2.jpg"} alt={`${merchant.name} coach`} fill priority sizes="100vw" className="-z-10 object-cover" />
+      {merchant.banners.length ? <StorefrontBanner /> : <section className="relative isolate">
+        <Image src={merchant.heroImage ?? imageRoot + "/img/bus2.jpg"} alt={`${merchant.name} coach`} fill priority sizes="100vw" className="-z-10 object-cover" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-brand-dark/95 via-brand/80 to-brand/30" />
         <div className="mx-auto max-w-7xl px-4 pb-36 pt-12 md:px-8 md:pb-40 md:pt-20">
           <p className="mb-3 text-xs font-bold uppercase tracking-widest text-orange-200">🚌 Intercity AC &amp; Non-AC coaches</p>
@@ -34,7 +36,7 @@ export default async function Home() {
           </h1>
           <p className="mt-4 max-w-xl text-white/85">{merchant.banners[0]?.subtitle || "Book bus tickets online in seconds. Choose your seat and pay securely."}</p>
         </div>
-      </section>
+      </section>}
       <div className="relative z-10 mx-auto -mt-28 max-w-7xl px-4 md:px-8">
         <BookingForm cities={cities} />
       </div>
@@ -151,7 +153,7 @@ export default async function Home() {
             <div className="mx-auto hidden w-56 rounded-[2.2rem] border-[7px] border-slate-900 bg-white p-2 text-slate-900 shadow-2xl md:block">
               <div className="rounded-[1.6rem] bg-slate-50 p-3">
                 <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-brand"><span className="rounded bg-brand px-1 text-[9px] text-white">{merchant.logo.text}</span>{merchant.shortName}</div>
-                <div className="relative h-24 overflow-hidden rounded-xl"><Image src={merchant.heroImage ?? "/img/bus2.jpg"} alt="" fill sizes="200px" className="object-cover" /></div>
+                <div className="relative h-24 overflow-hidden rounded-xl"><Image src={merchant.heroImage ?? imageRoot + "/img/bus2.jpg"} alt="" fill sizes="200px" className="object-cover" /></div>
                 <div className="mt-2 space-y-1.5 text-[10px]">
                   <div className="rounded-lg bg-white p-2 shadow-sm"><span className="text-slate-400">FROM</span><br /><b>{routes[0]?.from ?? "—"}</b></div>
                   <div className="rounded-lg bg-white p-2 shadow-sm"><span className="text-slate-400">TO</span><br /><b>{routes[0]?.to ?? "—"}</b></div>

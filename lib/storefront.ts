@@ -35,7 +35,7 @@ type Opts = {
 /** Tenant = merchant username, put on the request by proxy.ts (host → tenant). */
 export const getTenant = cache(async (): Promise<string> => {
   const h = await headers();
-  const t = h.get(TENANT_HEADER) || process.env.NEXT_PUBLIC_TENANT || "";
+  const t = h.get(TENANT_HEADER) || "";
   if (!t) throw new ApiError(404, "MERCHANT_NOT_FOUND", "No storefront tenant for this host.");
   return t;
 });

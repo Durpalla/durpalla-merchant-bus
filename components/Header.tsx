@@ -6,6 +6,7 @@ import { Logo } from "./Logo";
 import { useSite } from "@/lib/site-context";
 
 const nav = [
+  { href: "/contact", label: "Contact" },
   { href: "/#routes", label: "Routes" },
   { href: "/search", label: "Schedules" },
   { href: "/#offers", label: "Offers" },
@@ -16,13 +17,17 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
   }, [open]);
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <>
+    <header style={{ backgroundColor: merchant.chrome.topbar, color: merchant.chrome.topbarText }} className="no-print sticky top-0 z-40 border-b border-slate-200 bg-white">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:px-8">
         <Logo />
-        <nav aria-label="Main" className="hidden items-center gap-7 text-sm font-medium text-slate-600 lg:flex">
+        <nav style={{ color: merchant.chrome.topbarText }} aria-label="Main" className="hidden items-center gap-7 text-sm font-medium text-slate-600 lg:flex">
           {nav.map((n) => (
             <Link key={n.href} href={n.href} className="hover:text-brand">{n.label}</Link>
           ))}
@@ -39,12 +44,13 @@ export function Header() {
           </button>
         </div>
       </div>
+    </header>
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" id="mobile-menu" aria-label="Menu">
           <button className="absolute inset-0 bg-slate-900/50" aria-label="Close menu" onClick={() => setOpen(false)} />
-          <div className="absolute right-0 top-0 flex h-full w-80 max-w-[85%] flex-col bg-white p-5 shadow-2xl">
+          <div className="absolute right-0 top-0 flex h-dvh w-80 max-w-[85%] flex-col overflow-y-auto bg-white p-5 text-slate-900 shadow-2xl">
             <div className="mb-6 flex items-center justify-between">
-              <Logo />
+              <Logo mobile />
               <button className="grid h-9 w-9 place-items-center rounded-lg border" aria-label="Close menu" onClick={() => setOpen(false)}>✕</button>
             </div>
             <nav aria-label="Mobile" className="flex flex-col gap-1">
@@ -62,6 +68,6 @@ export function Header() {
           </div>
         </div>
       )}
-    </header>
+    </>
   );
 }

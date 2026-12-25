@@ -41,6 +41,7 @@ export type BookingStatus = "upcoming" | "completed" | "cancelled";
 export interface RouteSummary { tripId?: string | null; name?: string | null; from?: string | null; to?: string | null; date?: string | null; departureAt?: string | null; vehicleName?: string | null; seats: string[]; seatCount: number }
 export interface RoomSummary { hotelId: string; hotelName?: string | null; roomTypeId: string; roomName?: string | null; checkIn?: string | null; checkOut?: string | null; nights?: number | null; rooms: number; adults: number; children: number }
 export interface BookingSummary {
+  activity?: {name?: string; date?: string; quantity: number} | null;
   id: string; pnr: string; vertical: string; status: string; travelDate?: string | null; total: number; createdAt?: string | null;
   route?: RouteSummary | null; room?: RoomSummary | null;
 }

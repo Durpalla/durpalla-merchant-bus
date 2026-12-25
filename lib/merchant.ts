@@ -15,7 +15,8 @@ export interface MerchantConfig {
   logo: { text: string; src?: string };
   favicon?: string;
   colors: { primary: string; primaryDark: string; primaryLight: string; accent: string; accentDark: string };
-  contact: { phone: string; email: string; address: string; hotline: string };
+  chrome: { topbar?: string; topbarText?: string; footer?: string; footerText?: string };
+  contact: { phone: string; email: string; address: string; hotline: string; latitude: string; longitude: string; hours: string; intro: string };
   social: Record<string, string>;
   apps: { appStore?: string; googlePlay?: string };
   heroImage?: string;
@@ -73,7 +74,14 @@ export function toMerchant(c: Record<string, unknown>): MerchantConfig {
       accent,
       accentDark: colors.accentDark || shade(accent, -0.1),
     },
-    contact: { phone: str(contact.phone), email: str(contact.email), address: str(contact.address), hotline: str(contact.hotline) || str(contact.phone) },
+    chrome: {
+      topbar: colors.topbar, topbarText: colors.topbar_text,
+      footer: colors.footer, footerText: colors.footer_text,
+    },
+    contact: { phone: str(contact.phone), email: str(contact.email), address: str(contact.address), hotline: str(contact.hotline) || str(contact.phone),
+      latitude: str(contact.latitude).trim(), longitude: str(contact.longitude).trim(),
+      hours: str(contact.hours), intro: str(contact.intro),
+    },
     social: (c.social ?? {}) as Record<string, string>,
     apps: { appStore: app.appStore || app.ios || undefined, googlePlay: app.googlePlay || app.android || undefined },
     heroImage: banners[0]?.image,
