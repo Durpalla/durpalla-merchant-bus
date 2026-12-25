@@ -15,6 +15,7 @@ import {
   IconTag,
   IconTicket,
 } from "@/components/Icons";
+import { fmtDateLocale, fmtDigits, tr } from "@/lib/i18n";
 import { taka } from "@/lib/merchant";
 import { getHome, getOffers, getSite, type Offer } from "@/lib/site";
 import { amenityText, getCities, getContent, popularRoutes } from "@/lib/transport";
@@ -25,13 +26,6 @@ const imageRoot = process.env.NEXT_PUBLIC_SHARED_SITE === "1" ? "/bus" : "";
 const routeImages = [imageRoot + "/img/beach.jpg", imageRoot + "/img/ctg.jpg", imageRoot + "/img/tea.jpg", imageRoot + "/img/sea.jpg"];
 const nextWeek = () => new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
 
-function formatDate(iso?: string | null): string {
-  if (!iso) return "";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric" }).format(d);
-}
-
 export default async function Home() {
   const [merchant, home, cities, content, fetchedOffers] = await Promise.all([
     getSite(),
@@ -40,12 +34,13 @@ export default async function Home() {
     getContent(),
     getOffers().catch(() => [] as Offer[]),
   ]);
+  const locale = merchant.locale;
   const { fleet, seatClasses, stats: st } = content;
   const fleetStats = [
-    { v: st.vehicles, l: st.vehicles === 1 ? "Coach" : "Coaches" },
-    { v: st.routes, l: st.routes === 1 ? "Route" : "Routes" },
-    { v: st.travellers ? st.travellers.toLocaleString("en-IN") : 0, l: "Happy travellers" },
-    { v: st.rating ? `${st.rating}★` : 0, l: `Avg rating${st.reviews ? ` (${st.reviews})` : ""}` },
+    { v: st.vehicles ? fmtDigits(st.vehicles, locale) : 0, l: tr(locale, st.vehicles === 1 ? "Coach" : "Coaches", "বাস") },
+    { v: st.routes ? fmtDigits(st.routes, locale) : 0, l: tr(locale, st.routes === 1 ? "Route" : "Routes", "রুট") },
+    { v: st.travellers ? fmtDigits(st.travellers.toLocaleString("en-IN"), locale) : 0, l: tr(locale, "Happy travellers", "সন্তুষ্ট যাত্রী") },
+    { v: st.rating ? `${fmtDigits(st.rating, locale)}★` : 0, l: tr(locale, `Avg rating${st.reviews ? ` (${st.reviews})` : ""}`, `গড় রেটিং${st.reviews ? ` (${fmtDigits(st.reviews, locale)})` : ""}`) },
   ].filter((x) => x.v);
   const amenities = content.amenities.map((a) => a.code);
   const popularClass = seatClasses.length > 2 ? seatClasses[1]?.id : undefined;
@@ -58,69 +53,73 @@ export default async function Home() {
   const trustStats = [
     {
       icon: IconBus,
-      value: st.vehicles > 0 ? String(st.vehicles) : "Modern",
-      label: st.vehicles === 1 ? "Verified Coach" : "Verified Coaches",
+      value: st.vehicles > 0 ? fmtDigits(st.vehicles, locale) : tr(locale, "Modern", "আধুনিক"),
+      label: tr(locale, st.vehicles === 1 ? "Verified Coach" : "Verified Coaches", "যাচাইকৃত কোচ"),
     },
     {
       icon: IconMapPin,
-      value: st.routes > 0 ? String(st.routes) : routes.length > 0 ? String(routes.length) : "Daily",
-      label: st.routes === 1 ? "Intercity Route" : "Intercity Routes",
+      value: st.routes > 0 ? fmtDigits(st.routes, locale) : routes.length > 0 ? fmtDigits(routes.length, locale) : tr(locale, "Daily", "দৈনিক"),
+      label: tr(locale, st.routes === 1 ? "Intercity Route" : "Intercity Routes", "আন্তঃজেলা রুট"),
     },
     {
       icon: IconStar,
-      value: st.rating ? `${st.rating}★` : st.travellers ? st.travellers.toLocaleString("en-IN") : "Live",
-      label: st.rating ? `Passenger Rating${st.reviews ? ` (${st.reviews})` : ""}` : st.travellers ? "Happy Travellers" : "Interactive Seat Map",
+      value: st.rating ? `${fmtDigits(st.rating, locale)}★` : st.travellers ? fmtDigits(st.travellers.toLocaleString("en-IN"), locale) : tr(locale, "Live", "লাইভ"),
+      label: st.rating
+        ? tr(locale, `Passenger Rating${st.reviews ? ` (${st.reviews})` : ""}`, `যাত্রী রেটিং${st.reviews ? ` (${fmtDigits(st.reviews, locale)})` : ""}`)
+        : st.travellers
+          ? tr(locale, "Happy Travellers", "সন্তুষ্ট যাত্রী")
+          : tr(locale, "Interactive Seat Map", "লাইভ সিট ম্যাপ"),
     },
     {
       icon: IconShieldCheck,
-      value: "Direct",
-      label: "Official Counter Fares",
+      value: tr(locale, "Direct", "সরাসরি"),
+      label: tr(locale, "Official Counter Fares", "অফিশিয়াল কাউন্টার ভাড়া"),
     },
   ];
 
   const bookingSteps = [
     {
-      step: "01",
+      step: fmtDigits("01", locale),
       icon: IconSearch,
-      title: "Search Your Route & Date",
-      body: "Enter your origin, destination, and journey date to inspect live coach schedules and fares.",
+      title: tr(locale, "Search Your Route & Date", "রুট ও যাত্রার তারিখ খুঁজুন"),
+      body: tr(locale, "Enter your origin, destination, and journey date to inspect live coach schedules and fares.", "যাত্রার স্থান, গন্তব্য ও তারিখ দিয়ে লাইভ বাসের সময়সূচি ও ভাড়া দেখুন।"),
     },
     {
-      step: "02",
+      step: fmtDigits("02", locale),
       icon: IconBus,
-      title: "Pick Your Exact Seat & Boarding Point",
-      body: "Choose your preferred seat on the live bus layout along with your nearest boarding counter.",
+      title: tr(locale, "Pick Your Exact Seat & Boarding Point", "পছন্দের আসন ও বোর্ডিং পয়েন্ট বাছুন"),
+      body: tr(locale, "Choose your preferred seat on the live bus layout along with your nearest boarding counter.", "লাইভ বাস লেআউট থেকে আপনার পছন্দের আসন এবং নিকটস্থ কাউন্টার নির্বাচন করুন।"),
     },
     {
-      step: "03",
+      step: fmtDigits("03", locale),
       icon: IconTicket,
-      title: "Pay Securely & Show Your E-Ticket",
-      body: "Complete checkout with bKash, Nagad, or cards and receive an instant e-ticket and PDF invoice.",
+      title: tr(locale, "Pay Securely & Show Your E-Ticket", "নিরাপদ পেমেন্ট ও তাৎক্ষণিক ই-টিকিট"),
+      body: tr(locale, "Complete checkout with bKash, Nagad, or cards and receive an instant e-ticket and PDF invoice.", "বিকাশ, নগদ বা কার্ডে পেমেন্ট সম্পন্ন করে তাৎক্ষণিক ই-টিকিট ও পিডিএফ ইনভয়েস পান।"),
     },
   ];
 
   const pillars = [
     {
       icon: IconBus,
-      title: "Well-Maintained Coaches",
-      body: "Travel comfortably on inspected AC, business-class, and sleeper coaches built for long-distance journeys.",
+      title: tr(locale, "Well-Maintained Coaches", "আধুনিক ও আরামদায়ক কোচ"),
+      body: tr(locale, "Travel comfortably on inspected AC, business-class, and sleeper coaches built for long-distance journeys.", "দূরপাল্লার আরামদায়ক ভ্রমণের জন্য এসি, বিজনেস ক্লাস ও স্লিপার কোচ।"),
     },
     {
       icon: IconClock,
-      title: "Punctual Departures",
-      body: "Clear schedules, verified boarding counters, and timely trip updates so you travel with confidence.",
+      title: tr(locale, "Punctual Departures", "সময়মতো যাত্রা"),
+      body: tr(locale, "Clear schedules, verified boarding counters, and timely trip updates so you travel with confidence.", "সুনির্দিষ্ট সময়সূচি, যাচাইকৃত কাউন্টার ও সময়মতো ভ্রমণ আপডেট।"),
     },
     {
       icon: IconShieldCheck,
-      title: "Official Direct Pricing",
-      body: `Book directly with ${merchant.name} at official counter fares with transparent policies and instant confirmation.`,
+      title: tr(locale, "Official Direct Pricing", "সরাসরি কাউন্টার ভাড়া"),
+      body: tr(locale, `Book directly with ${merchant.name} at official counter fares with transparent policies and instant confirmation.`, `তাৎক্ষণিক নিশ্চিতকরণসহ সরাসরি ${merchant.name}-এর অফিশিয়াল ভাড়ায় টিকিট কাটুন।`),
     },
     {
       icon: IconPhone,
-      title: "Dedicated Passenger Support",
+      title: tr(locale, "Dedicated Passenger Support", "যাত্রী সহায়তা ডেস্ক"),
       body: hotline
-        ? `Questions about counters or schedules? Call our hotline directly at ${hotline}.`
-        : "Our local operations desk is ready to assist with counter locations, group bookings, and changes.",
+        ? tr(locale, `Questions about counters or schedules? Call our hotline directly at ${hotline}.`, `কাউন্টার বা সময়সূচি জানতে সরাসরি হটলাইনে কল করুন: ${hotline}।`)
+        : tr(locale, "Our local operations desk is ready to assist with counter locations, group bookings, and changes.", "কাউন্টার, গ্রুপ বুকিং ও যাত্রা সংক্রান্ত সহায়তায় আমাদের টিম সর্বদা প্রস্তুত।"),
     },
   ];
 
@@ -132,7 +131,6 @@ export default async function Home() {
         <BookingForm cities={cities} />
       </div>
 
-      {/* Trust & Metrics Strip */}
       <div className="mx-auto mt-6 max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="card-elevated grid grid-cols-2 divide-y divide-slate-100 overflow-hidden sm:divide-x sm:divide-y-0 lg:grid-cols-4">
           {trustStats.map((s) => {
@@ -159,14 +157,14 @@ export default async function Home() {
           <div>
             <p className="section-eyebrow">
               <IconMapPin size={14} />
-              <span>Intercity Network</span>
+              <span>{tr(locale, "Intercity Network", "আন্তঃজেলা নেটওয়ার্ক")}</span>
             </p>
             <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-              Popular Bus Routes
+              {tr(locale, "Popular Bus Routes", "জনপ্রিয় বাস রুটসমূহ")}
             </h2>
           </div>
           <Link href="/search" className="inline-flex items-center gap-1.5 text-sm font-bold text-brand hover:text-brand-dark">
-            <span>Search all routes</span>
+            <span>{tr(locale, "Search all routes", "সব রুট খুঁজুন")}</span>
             <IconArrowRight size={15} />
           </Link>
         </div>
@@ -188,7 +186,7 @@ export default async function Home() {
                   />
                   {r.tripsPerDay > 0 && (
                     <span className="absolute left-2.5 top-2.5 rounded-full bg-slate-950/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
-                      {r.tripsPerDay} daily trip{r.tripsPerDay > 1 ? "s" : ""}
+                      {tr(locale, `${r.tripsPerDay} daily trip${r.tripsPerDay > 1 ? "s" : ""}`, `দৈনিক ${fmtDigits(r.tripsPerDay, locale)}টি ট্রিপ`)}
                     </span>
                   )}
                 </div>
@@ -196,12 +194,12 @@ export default async function Home() {
                   <p className="font-display font-bold text-slate-900">{r.from} → {r.to}</p>
                   <div className="mt-2 flex items-center justify-between">
                     {r.fromFare != null ? (
-                      <p className="text-sm font-extrabold text-accent-dark">from {taka(r.fromFare)}</p>
+                      <p className="text-sm font-extrabold text-accent-dark">{tr(locale, "from", "শুরু")} {taka(r.fromFare)}</p>
                     ) : (
-                      <span className="text-xs font-medium text-slate-500">Live fares</span>
+                      <span className="text-xs font-medium text-slate-500">{tr(locale, "Live fares", "লাইভ ভাড়া")}</span>
                     )}
                     <span className="inline-flex items-center gap-1 text-xs font-bold text-brand">
-                      <span>Book</span>
+                      <span>{tr(locale, "Book", "বুক করুন")}</span>
                       <IconArrowRight size={13} />
                     </span>
                   </div>
@@ -213,14 +211,18 @@ export default async function Home() {
           <div className="card mt-8 flex flex-col items-start justify-between gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
             <div className="max-w-xl">
               <h3 className="font-display text-lg font-bold text-slate-900">
-                Search live departures &amp; intercity schedules
+                {tr(locale, "Search live departures & intercity schedules", "লাইভ বাস ও আন্তঃজেলা সময়সূচি খুঁজুন")}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                Pick your origin, destination, and journey date above to view available coaches, boarding counters, and seat maps operated by {merchant.name}.
+                {tr(
+                  locale,
+                  `Pick your origin, destination, and journey date above to view available coaches, boarding counters, and seat maps operated by ${merchant.name}.`,
+                  `উপরে আপনার যাত্রার স্থান, গন্তব্য ও তারিখ নির্বাচন করে ${merchant.name}-এর বাস, কাউন্টার ও লাইভ সিট ম্যাপ দেখুন।`,
+                )}
               </p>
             </div>
             <Link href="/search" className="btn-accent shrink-0">
-              <span>Browse Schedules</span>
+              <span>{tr(locale, "Browse Schedules", "সময়সূচি দেখুন")}</span>
               <IconArrowRight size={15} />
             </Link>
           </div>
@@ -232,8 +234,8 @@ export default async function Home() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-300">Our Fleet</p>
-                <h2 className="mt-2 font-display text-2xl font-extrabold md:text-3xl">Our Coaches &amp; Onboard Amenities</h2>
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-300">{tr(locale, "Our Fleet", "আমাদের বহর")}</p>
+                <h2 className="mt-2 font-display text-2xl font-extrabold md:text-3xl">{tr(locale, "Our Coaches & Onboard Amenities", "আমাদের বাস ও সুযোগ-সুবিধা")}</h2>
               </div>
               {fleetStats.length > 0 && (
                 <dl className="grid grid-cols-2 gap-3 text-center sm:grid-cols-4 md:gap-6">
@@ -256,7 +258,7 @@ export default async function Home() {
                     </div>
                     <p className="mt-3 font-display font-bold">{v.name}</p>
                     <p className="mt-0.5 text-xs text-white/75">
-                      {[v.isAc ? "AC" : "Non-AC", v.seats ? `${v.seats} seats` : "", v.rating ? `${v.rating.rating}★` : ""].filter(Boolean).join(" · ")}
+                      {[v.isAc ? tr(locale, "AC", "এসি") : tr(locale, "Non-AC", "নন-এসি"), v.seats ? tr(locale, `${v.seats} seats`, `${fmtDigits(v.seats, locale)} আসন`) : "", v.rating ? `${fmtDigits(v.rating.rating, locale)}★` : ""].filter(Boolean).join(" · ")}
                     </p>
                   </div>
                 ))}
@@ -279,10 +281,10 @@ export default async function Home() {
         <section id="classes" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-14 sm:px-6 lg:px-8">
           <p className="section-eyebrow">
             <IconTicket size={14} />
-            <span>Coach Classes</span>
+            <span>{tr(locale, "Coach Classes", "কোচ শ্রেণি")}</span>
           </p>
           <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            Choose Your Seat Class
+            {tr(locale, "Choose Your Seat Class", "আসনের শ্রেণি বাছুন")}
           </h2>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {seatClasses.map((c) => (
@@ -294,15 +296,15 @@ export default async function Home() {
               >
                 {c.id === popularClass && (
                   <span className="absolute right-4 top-4 rounded-full bg-accent px-3 py-1 text-xs font-bold text-white">
-                    Most Popular
+                    {tr(locale, "Most Popular", "জনপ্রিয়")}
                   </span>
                 )}
                 <div>
                   <h3 className="font-display text-lg font-bold text-slate-900">
-                    {c.name}{c.isAc ? " (AC)" : ""}
+                    {c.name}{c.isAc ? tr(locale, " (AC)", " (এসি)") : ""}
                   </h3>
                   <p className="mt-1 text-xs font-medium text-slate-500">
-                    {c.capacity > 1 ? `Up to ${c.capacity} persons` : "1 passenger"}
+                    {c.capacity > 1 ? tr(locale, `Up to ${c.capacity} persons`, `সর্বোচ্চ ${fmtDigits(c.capacity, locale)} জন`) : tr(locale, "1 passenger", "১ জন যাত্রী")}
                   </p>
                 </div>
                 <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
@@ -310,7 +312,7 @@ export default async function Home() {
                     {taka(c.fromFare)}{c.toFare > c.fromFare ? "+" : ""}
                   </p>
                   <Link href="/search" className="btn-accent !px-4 !py-2 text-xs">
-                    Select
+                    {tr(locale, "Select", "নির্বাচন করুন")}
                   </Link>
                 </div>
               </article>
@@ -319,15 +321,14 @@ export default async function Home() {
         </section>
       )}
 
-      {/* How Booking Works */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <p className="section-eyebrow">
             <IconSparkles size={14} />
-            <span>Quick &amp; Easy</span>
+            <span>{tr(locale, "Quick & Easy", "দ্রুত ও সহজ")}</span>
           </p>
           <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            How Online Bus Booking Works
+            {tr(locale, "How Online Bus Booking Works", "অনলাইনে বাস বুকিং যেভাবে কাজ করে")}
           </h2>
         </div>
         <div className="mt-8 grid gap-5 md:grid-cols-3">
@@ -352,10 +353,10 @@ export default async function Home() {
       <section id="offers" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-14 sm:px-6 lg:px-8">
         <p className="section-eyebrow">
           <IconTag size={14} />
-          <span>Special Deals</span>
+          <span>{tr(locale, "Special Deals", "বিশেষ অফার")}</span>
         </p>
         <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-          Exclusive Offers
+          {tr(locale, "Exclusive Offers", "আকর্ষণীয় ছাড় ও অফার")}
         </h2>
         {offers.length > 0 ? (
           <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -373,10 +374,12 @@ export default async function Home() {
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-3 py-1 text-xs font-bold text-accent-dark">
                       <IconTag size={12} />
-                      <span>Promo</span>
+                      <span>{tr(locale, "Promo", "প্রোমো")}</span>
                     </span>
                     {offer.endsAt && (
-                      <span className="text-xs font-medium text-slate-500">Valid until {formatDate(offer.endsAt)}</span>
+                      <span className="text-xs font-medium text-slate-500">
+                        {tr(locale, "Valid until", "মেয়াদ")} {fmtDateLocale(offer.endsAt, locale)}
+                      </span>
                     )}
                   </div>
                   <h3 className="mt-3 font-display text-lg font-bold text-slate-900">{offer.title}</h3>
@@ -386,7 +389,7 @@ export default async function Home() {
                 </div>
                 {offer.code && (
                   <div className="flex items-center justify-between rounded-xl border border-dashed border-brand/40 bg-brand-light/60 px-3.5 py-2.5">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">Code</span>
+                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">{tr(locale, "Code", "কোড")}</span>
                     <code className="font-mono text-sm font-extrabold tracking-wider text-brand-dark">{offer.code}</code>
                   </div>
                 )}
@@ -397,28 +400,31 @@ export default async function Home() {
           <div className="card mt-6 flex flex-col items-start justify-between gap-5 p-6 sm:flex-row sm:items-center sm:p-8">
             <div className="max-w-xl">
               <h3 className="font-display text-base font-bold text-slate-900">
-                Direct operator fares &amp; group booking savings
+                {tr(locale, "Direct operator fares & group booking savings", "সরাসরি অপারেটর ভাড়া ও গ্রুপ বুকিং সুবিধা")}
               </h3>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                Seasonal promo codes appear here automatically. Booking for a group or corporate charter? Contact {merchant.name} directly for tailored fares.
+                {tr(
+                  locale,
+                  `Seasonal promo codes appear here automatically. Booking for a group or corporate charter? Contact ${merchant.name} directly for tailored fares.`,
+                  `মৌসুমি প্রোমো কোড এখানে স্বয়ংক্রিয়ভাবে দেখাবে। গ্রুপ বা কর্পোরেট রিজার্ভেশনের জন্য সরাসরি ${merchant.name}-এর সাথে যোগাযোগ করুন।`,
+                )}
               </p>
             </div>
             <Link href="/contact" className="btn-outline shrink-0">
-              <span>Ask About Group Rates</span>
+              <span>{tr(locale, "Ask About Group Rates", "গ্রুপ ভাড়া জানুন")}</span>
             </Link>
           </div>
         )}
       </section>
 
-      {/* Why Travel With Us */}
       <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <p className="section-eyebrow">
             <IconShieldCheck size={14} />
-            <span>The {merchant.shortName} Standard</span>
+            <span>{tr(locale, `The ${merchant.shortName} Standard`, `${merchant.shortName}-এর মান`)}</span>
           </p>
           <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-            Why Travel With {merchant.name}
+            {tr(locale, `Why Travel With ${merchant.name}`, `কেন ${merchant.name}-এর সাথে ভ্রমণ করবেন`)}
           </h2>
         </div>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -437,89 +443,38 @@ export default async function Home() {
         </div>
       </section>
 
-      {(merchant.apps.appStore || merchant.apps.googlePlay) && (
-        <section id="app" className="mx-auto max-w-7xl scroll-mt-20 px-4 pb-14 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-dark to-[#1d4ed8] p-8 text-white md:p-14">
-            <div className="grid items-center gap-10 md:grid-cols-[1.4fr_1fr]">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-300">Get the app</p>
-                <h2 className="mt-2 font-display text-2xl font-extrabold md:text-4xl">
-                  Book faster with the {merchant.name} app
-                </h2>
-                <ul className="mt-5 space-y-2 text-sm text-white/85 sm:text-base">
-                  <li>Instant e-tickets &amp; live seat selection</li>
-                  <li>Live bus tracking &amp; trip alerts</li>
-                  <li>App-only offers with bKash, Nagad &amp; card payments</li>
-                </ul>
-                <div className="mt-7 flex flex-wrap items-center gap-4">
-                  {merchant.apps.appStore && (
-                    <a href={merchant.apps.appStore} className="flex items-center gap-2 rounded-xl bg-black px-4 py-2.5 ring-1 ring-white/20" aria-label="Download on the App Store">
-                      <span className="leading-tight"><span className="block text-[10px]">Download on the</span><span className="font-semibold">App Store</span></span>
-                    </a>
-                  )}
-                  {merchant.apps.googlePlay && (
-                    <a href={merchant.apps.googlePlay} className="flex items-center gap-2 rounded-xl bg-black px-4 py-2.5 ring-1 ring-white/20" aria-label="Get it on Google Play">
-                      <span className="text-xl" aria-hidden>▶</span><span className="leading-tight"><span className="block text-[10px]">GET IT ON</span><span className="font-semibold">Google Play</span></span>
-                    </a>
-                  )}
-                </div>
-              </div>
-              <div className="mx-auto hidden w-56 rounded-[2.2rem] border-[7px] border-slate-900 bg-white p-2 text-slate-900 shadow-2xl md:block">
-                <div className="rounded-[1.6rem] bg-slate-50 p-3">
-                  <div className="mb-2 flex items-center gap-1.5 text-xs font-bold text-brand">
-                    <span className="rounded bg-brand px-1 text-[9px] text-white">{merchant.logo.text}</span>
-                    {merchant.shortName}
-                  </div>
-                  <div className="relative h-24 overflow-hidden rounded-xl">
-                    <Image src={merchant.heroImage ?? imageRoot + "/img/bus2.jpg"} alt="" fill sizes="200px" className="object-cover" />
-                  </div>
-                  <div className="mt-2 space-y-1.5 text-[10px]">
-                    <div className="rounded-lg bg-white p-2 shadow-sm"><span className="text-slate-400">FROM</span><br /><b>{routes[0]?.from ?? "—"}</b></div>
-                    <div className="rounded-lg bg-white p-2 shadow-sm"><span className="text-slate-400">TO</span><br /><b>{routes[0]?.to ?? "—"}</b></div>
-                    <div className="rounded-lg bg-accent p-2 text-center font-bold text-white">Search Buses</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Group Charter & Corporate CTA Band */}
       <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
         <div className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-brand-dark via-brand to-brand-dark px-6 py-10 text-white shadow-xl sm:px-10 md:px-14 md:py-14">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-accent/25 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-24 left-1/3 size-72 rounded-full bg-white/10 blur-3xl"
-          />
+          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-accent/25 blur-3xl" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 left-1/3 size-72 rounded-full bg-white/10 blur-3xl" />
           <div className="relative flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
             <div className="max-w-2xl">
               <p className="text-xs font-bold uppercase tracking-[0.16em] text-amber-300">
-                Group &amp; Charter Coaches
+                {tr(locale, "Group & Charter Coaches", "গ্রুপ ও রিজার্ভ বাস")}
               </p>
               <h2 className="mt-2 font-display text-2xl font-extrabold leading-tight sm:text-3xl md:text-4xl">
-                Booking for a corporate trip, school tour, or large family group?
+                {tr(locale, "Booking for a corporate trip, school tour, or large family group?", "কর্পোরেট ভ্রমণ, শিক্ষাসফর বা পারিবারিক গ্রুপের জন্য বাস খুঁজছেন?")}
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-white/85 sm:text-base">
-                Speak directly with our fleet coordinators at {merchant.name} for private coach charters, group seat blocks, and special pickup arrangements.
+                {tr(
+                  locale,
+                  `Speak directly with our fleet coordinators at ${merchant.name} for private coach charters, group seat blocks, and special pickup arrangements.`,
+                  `প্রাইভেট বাস রিজার্ভ, গ্রুপ সিট বুকিং ও বিশেষ পিকআপ সুবিধার জন্য সরাসরি ${merchant.name}-এর সাথে কথা বলুন।`,
+                )}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
               {telHref && hotline && (
                 <a href={telHref} className="btn-accent px-6 py-3">
                   <IconPhone size={16} />
-                  <span>Call {hotline}</span>
+                  <span>{tr(locale, `Call ${hotline}`, `কল করুন ${hotline}`)}</span>
                 </a>
               )}
               <Link
                 href="/contact"
                 className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/20"
               >
-                <span>Contact Us</span>
+                <span>{tr(locale, "Contact Us", "যোগাযোগ করুন")}</span>
                 <IconArrowRight size={15} />
               </Link>
             </div>

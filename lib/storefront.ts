@@ -50,7 +50,8 @@ export async function sf<T>(path: string, o: Opts = {}): Promise<T> {
   const reqHeaders = await headers();
   const reqHost = (reqHeaders.get("x-forwarded-host") ?? reqHeaders.get("host") ?? "").split(",")[0].split(":")[0].trim().toLowerCase();
   const jar = await cookies();
-  const h: Record<string, string> = { Accept: "application/json", "Accept-Language": "en", ...o.headers };
+  const localeHeader = jar.get("dp_locale")?.value === "bn" ? "bn" : "en";
+  const h: Record<string, string> = { Accept: "application/json", "Accept-Language": localeHeader, ...o.headers };
   if (reqHost && reqHost !== "localhost" && reqHost !== "127.0.0.1" && !reqHost.endsWith(".localhost")) {
     h["Origin"] = `https://${reqHost}`;
   }

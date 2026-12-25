@@ -1,11 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useSite } from "@/lib/site-context";
+import { policyLabel, tr } from "@/lib/i18n";
 import { Logo } from "./Logo";
 import { PaymentBadges } from "./PaymentBadges";
 
 export function Footer() {
   const merchant = useSite();
+  const locale = merchant.locale;
   return (
     <footer style={{ backgroundColor: merchant.chrome.footer, color: merchant.chrome.footerText }} className="no-print bg-[#0b1530] text-slate-300">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 md:grid-cols-4 md:px-8">
@@ -18,21 +20,21 @@ export function Footer() {
           <p className="mt-3 max-w-sm text-sm text-inherit">{merchant.tagline || merchant.seo.description}</p>
         </div>
         <div>
-          <h2 className="mb-3 text-sm font-semibold text-inherit">Quick links</h2>
+          <h2 className="mb-3 text-sm font-semibold text-inherit">{tr(locale, "Quick links", "প্রয়োজনীয় লিংক")}</h2>
           <ul className="space-y-2 text-sm">
-            <li><Link href="/search" className="hover:text-inherit">Schedules</Link></li>
-            <li><Link href="/account/bookings" className="hover:text-inherit">My Bookings</Link></li>
-            <li><Link href="/login" className="hover:text-inherit">Login</Link></li>
-            <li><Link href="/contact" className="hover:underline">Contact</Link></li>
+            <li><Link href="/search" className="hover:text-inherit">{tr(locale, "Schedules", "সময়সূচি")}</Link></li>
+            <li><Link href="/account/bookings" className="hover:text-inherit">{tr(locale, "My Bookings", "আমার বুকিং")}</Link></li>
+            <li><Link href="/login" className="hover:text-inherit">{tr(locale, "Login", "লগইন")}</Link></li>
+            <li><Link href="/contact" className="hover:underline">{tr(locale, "Contact", "যোগাযোগ")}</Link></li>
             {Object.keys(merchant.policies).map((k) => (
-              <li key={k}><Link href={`/policies/${k}`} className="capitalize hover:text-inherit">{k.replace(/[-_]/g, " ")}</Link></li>
+              <li key={k}><Link href={`/policies/${k}`} className="capitalize hover:text-inherit">{policyLabel(k, locale)}</Link></li>
             ))}
           </ul>
         </div>
         <div>
-          <h2 className="mb-3 text-sm font-semibold text-inherit">Contact</h2>
+          <h2 className="mb-3 text-sm font-semibold text-inherit">{tr(locale, "Contact", "যোগাযোগ")}</h2>
           <ul className="space-y-2 text-sm">
-            {merchant.contact.hotline && <li>Hotline: {merchant.contact.hotline}</li>}
+            {merchant.contact.hotline && <li>{tr(locale, "Hotline", "হটলাইন")}: {merchant.contact.hotline}</li>}
             {merchant.contact.phone && merchant.contact.phone !== merchant.contact.hotline && <li>{merchant.contact.phone}</li>}
             {merchant.contact.email && <li>{merchant.contact.email}</li>}
             {merchant.contact.address && <li>{merchant.contact.address}</li>}
@@ -41,7 +43,7 @@ export function Footer() {
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-5 text-xs md:flex-row md:items-center md:px-8">
-          <p>© {new Date().getFullYear()} {merchant.name}. All rights reserved. · <a href={merchant.poweredBy.url} className="font-semibold text-inherit">{merchant.poweredBy.label}</a></p>
+          <p>© {new Date().getFullYear()} {merchant.name}. {tr(locale, "All rights reserved.", "সর্বস্বত্ব সংরক্ষিত।")} · <a href={merchant.poweredBy.url} className="font-semibold text-inherit">{merchant.poweredBy.label}</a></p>
           <PaymentBadges />
         </div>
       </div>
