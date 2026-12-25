@@ -47,8 +47,13 @@ export async function getToken(): Promise<string | undefined> {
 export async function sf<T>(path: string, o: Opts = {}): Promise<T> {
   if (!API_BASE_URL) throw new ApiError(500, "API_NOT_CONFIGURED", "API_BASE_URL is not set.");
   const tenant = await getTenant();
+  const reqHeaders = await headers();
+  const reqHost = (reqHeaders.get("x-forwarded-host") ?? reqHeaders.get("host") ?? "").split(",")[0].split(":")[0].trim().toLowerCase();
   const jar = await cookies();
   const h: Record<string, string> = { Accept: "application/json", "Accept-Language": "en", ...o.headers };
+  if (reqHost && reqHost !== "localhost" && reqHost !== "127.0.0.1" && !reqHost.endsWith(".localhost")) {
+    h["Origin"] = `https://${reqHost}`;
+  }
   if (o.body !== undefined) h["Content-Type"] = "application/json";
   const guest = jar.get(GUEST_COOKIE)?.value;
   if (guest) h["X-Guest-Id"] = guest;
