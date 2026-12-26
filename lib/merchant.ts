@@ -10,6 +10,7 @@ export interface MerchantConfig {
   id: string;
   tenant: string;
   name: string;
+  nameBn?: string;
   shortName: string;
   tagline: string;
   domain: string;
@@ -54,6 +55,7 @@ export function toMerchant(c: Record<string, unknown>): MerchantConfig {
   const app = (c.appLinks ?? c.app_links ?? {}) as Record<string, string>;
   const domains = (c.domains ?? {}) as Record<string, string>;
   const name = str(c.name) || str(c.tenant);
+  const nameBn = str(c.nameBn ?? c.name_bn).trim() || undefined;
   const banners = (Array.isArray(c.banners) ? c.banners : []).map((b) =>
     typeof b === "string" ? { image: b } : { image: str(pick(b, "image", "src", "url")), title: pick<string>(b, "title"), subtitle: pick<string>(b, "subtitle"), link: pick<string>(b, "link", "url") },
   ).filter((b) => b.image);
@@ -63,6 +65,7 @@ export function toMerchant(c: Record<string, unknown>): MerchantConfig {
     id: str(c.merchantId),
     tenant: str(c.tenant),
     name,
+    nameBn,
     shortName: str(pick(c, "shortName")) || name,
     tagline: str(c.tagline),
     domain: domains.primary || domains.default || "",
@@ -100,6 +103,20 @@ export function toMerchant(c: Record<string, unknown>): MerchantConfig {
     },
     poweredBy: { label: str(footer.poweredBy) || "Powered by Durpalla Limited", url: str(footer.poweredByUrl) || "https://durpalla.com" },
   };
+}
+
+/** Apply resolved locale to merchant branding (uses Bangla name when available in bn mode). */
+export function localizeMerchant(m: MerchantConfig, locale: Locale | string): MerchantConfig {
+  if (locale === "bn" && m.nameBn) {
+    return {
+      ...m,
+      locale,
+      name: m.nameBn,
+      shortName: m.nameBn,
+      logo: { ...m.logo, text: initials(m.nameBn) },
+    };
+  }
+  return { ...m, locale };
 }
 
 /** True when the customer pays the Durpalla gateway charge as a separate line. */
