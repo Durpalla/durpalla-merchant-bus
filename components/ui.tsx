@@ -1,11 +1,12 @@
 import type { BookingStatus } from "@/lib/account";
+import { fmtDateLocale, statusLabel, tr, type Locale } from "@/lib/i18n";
 
-export function StatusBadge({ s }: { s: BookingStatus }) {
+export function StatusBadge({ s, locale }: { s: BookingStatus; locale?: Locale | string }) {
   const c = s === "upcoming" ? "bg-blue-50 text-blue-700" : s === "completed" ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700";
-  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${c}`}>{s}</span>;
+  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${c}`}>{statusLabel(s, locale)}</span>;
 }
 
-export function QrPlaceholder({ value, size = 120 }: { value: string; size?: number }) {
+export function QrPlaceholder({ value, size = 120, locale }: { value: string; size?: number; locale?: Locale | string }) {
   // Deterministic pseudo-QR pattern; replace with a real QR library (e.g. qrcode.react) for production.
   const n = 21;
   let h = 0;
@@ -21,7 +22,7 @@ export function QrPlaceholder({ value, size = 120 }: { value: string; size?: num
     return false;
   };
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${n} ${n}`} role="img" aria-label={`QR code for ${value}`} className="rounded bg-white">
+    <svg width={size} height={size} viewBox={`0 0 ${n} ${n}`} role="img" aria-label={tr(locale, `QR code for ${value}`, `${value}-এর কিউআর কোড`)} className="rounded bg-white">
       {cells.map((on, i) => {
         const x = i % n, y = Math.floor(i / n);
         const fill = finder(x, y) ? finderOn(x, y) : on;
@@ -31,4 +32,4 @@ export function QrPlaceholder({ value, size = 120 }: { value: string; size?: num
   );
 }
 
-export const fmtDate = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+export const fmtDate = (d: string, locale?: Locale | string) => fmtDateLocale(d, locale);

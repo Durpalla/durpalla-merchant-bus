@@ -3,8 +3,14 @@ import { notFound } from "next/navigation";
 import { ApiError } from "@/lib/storefront";
 import { getSeatMap, getTrip } from "@/lib/transport";
 import { SeatSelector } from "@/components/SeatSelector";
+import { getSite } from "@/lib/site";
+import { tr } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Select seats" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale } = await getSite();
+  return { title: tr(locale, "Select seats", "আসন নির্বাচন") };
+}
+
 export const dynamic = "force-dynamic";
 
 /** GET bus/trips/{id} + GET bus/trips/{id}/seats (live, not cached). */

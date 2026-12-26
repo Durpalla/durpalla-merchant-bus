@@ -17,6 +17,7 @@
 
 - 2026-12-25: Upgraded bus storefront homepage (`Plus_Jakarta_Sans`, `StorefrontBanner`, `Icons.tsx`, `card-elevated`, `section-eyebrow`) with trust metrics strip, enhanced route/fleet/class cards, 3-step booking guide, promo offers, 4-pillar standard section, and group/charter concierge CTA band. Verified with `npm run build`.
 - 2026-12-26: Added Bangla support with `SolaimanLipi` (`app/fonts/solaiman_lipi.ttf` from `durpalla-driver`), merchant default language (`default_locale`) + `dp_locale` cookie switcher (`EN | বাংলা`), and EN/BN translations across layout, header, service menu, footer, banner, booking form, and homepage.
+- 2026-12-26: Completed full Bangla (`bn`) localization across all remaining storefront routes, restricted/auth/account pages, error/not-found/loading boundaries, checkout/seat-map/search components, dynamic `generateMetadata()` titles, and locale-aware date/time/duration/currency/status/amenity/error helpers.
 
 ## 2026-12-25 — Domain origin forwarding & auth input sanitization
 

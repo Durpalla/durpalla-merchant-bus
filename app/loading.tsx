@@ -1,5 +1,8 @@
+"use client";
 import { Skeleton } from "@/components/StateMessage";
+import { useSite } from "@/lib/site-context";
 
 export default function Loading() {
-  return <Skeleton lines={4} />;
+  const { locale } = useSite();
+  return <Skeleton lines={4} locale={locale} />;
 }

@@ -25,7 +25,78 @@ export function fmtDateLocale(iso: string | null | undefined, locale: Locale | s
     day: "numeric",
     month: "short",
     year: "numeric",
+    timeZone: "Asia/Dhaka",
   }).format(d);
+}
+
+export function fmtTimeLocale(time: string | null | undefined, locale: Locale | string | undefined): string {
+  if (!time) return "";
+  return fmtDigits(time, locale);
+}
+
+export function fmtDuration(duration: string | null | undefined, locale: Locale | string | undefined): string {
+  if (!duration) return "";
+  if (locale !== "bn") return duration;
+  return fmtDigits(
+    duration
+      .replace(/(\d+)\s*h\b/gi, "$1 ঘণ্টা")
+      .replace(/(\d+)\s*m\b/gi, "$1 মিনিট"),
+    locale,
+  );
+}
+
+export function statusLabel(status: string | null | undefined, locale: Locale | string | undefined): string {
+  if (!status) return "";
+  const normalized = status.toLowerCase().trim();
+  if (locale !== "bn") return status.replace(/_/g, " ");
+  const map: Record<string, string> = {
+    upcoming: "আসন্ন",
+    completed: "সম্পন্ন",
+    cancelled: "বাতিল",
+    canceled: "বাতিল",
+    confirmed: "নিশ্চিত",
+    pending: "অপেক্ষমাণ",
+    paid: "পরিশোধিত",
+    unpaid: "অপরিশোধিত",
+    success: "সফল",
+    failed: "ব্যর্থ",
+    refunded: "রিফান্ডকৃত",
+    processing: "প্রক্রিয়াধীন",
+    booked: "বুকড",
+    available: "ফাঁকা",
+    held: "ধরে রাখা",
+    blocked: "ব্লক",
+    rejected: "প্রত্যাখ্যাত",
+    expired: "মেয়াদোত্তীর্ণ",
+    partial: "আংশিক",
+  };
+  return map[normalized] ?? status.replace(/_/g, " ");
+}
+
+export function genderLabel(gender: string | null | undefined, locale: Locale | string | undefined): string {
+  if (!gender) return "";
+  const g = gender.toLowerCase().trim();
+  if (locale !== "bn") return g.charAt(0).toUpperCase() + g.slice(1);
+  if (g === "male") return "পুরুষ";
+  if (g === "female") return "মহিলা";
+  if (g === "other") return "অন্যান্য";
+  return gender;
+}
+
+export function coachClassLabel(cls: string | null | undefined, locale: Locale | string | undefined): string {
+  if (!cls) return "";
+  if (locale !== "bn") return cls;
+  const normalized = cls.trim().toLowerCase();
+  if (normalized === "ac") return "এসি";
+  if (normalized === "non-ac" || normalized === "non ac") return "নন-এসি";
+  return cls;
+}
+
+export function poweredByLabel(label: string, locale: Locale | string | undefined): string {
+  if (locale === "bn" && label.trim().toLowerCase() === "powered by durpalla limited") {
+    return "পরিচালনায় দূরপাল্লা লিমিটেড";
+  }
+  return label;
 }
 
 export function serviceLabel(key: string, locale: Locale | string | undefined): string {
@@ -49,6 +120,14 @@ export function policyLabel(key: string, locale: Locale | string | undefined): s
     privacy: "গোপনীয়তা নীতি",
     refund: "রিফান্ড নীতি",
     cancellation: "বাতিলকরণ নীতি",
+    faq: "সাধারণ প্রশ্নাবলি",
+    about: "আমাদের সম্পর্কে",
+    cookies: "কুকি নীতি",
   };
   return map[key.toLowerCase()] ?? key.replace(/[-_]/g, " ");
+}
+
+export function policyTitle(key: string, locale: Locale | string | undefined): string {
+  if (locale === "bn") return policyLabel(key, "bn");
+  return key.replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 }

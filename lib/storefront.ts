@@ -8,6 +8,7 @@
  */
 import { cookies, headers } from "next/headers";
 import { cache } from "react";
+import { fmtDigits, LOCALE_COOKIE, tr } from "./i18n";
 
 export const API_BASE_URL = (process.env.API_BASE_URL ?? process.env.NEXT_PUBLIC_API_BASE_URL ?? "").replace(/\/+$/, "");
 export const STOREFRONT_PATH = "/api/v1/merchant/storefront";
@@ -36,7 +37,10 @@ type Opts = {
 export const getTenant = cache(async (): Promise<string> => {
   const h = await headers();
   const t = h.get(TENANT_HEADER) || "";
-  if (!t) throw new ApiError(404, "MERCHANT_NOT_FOUND", "No storefront tenant for this host.");
+  if (!t) {
+    const locale = (await cookies()).get(LOCALE_COOKIE)?.value === "bn" ? "bn" : "en";
+    throw new ApiError(404, "MERCHANT_NOT_FOUND", tr(locale, "No storefront tenant for this host.", "এই হোস্টের জন্য কোনো স্টোরফ্রন্ট পাওয়া যায়নি।"));
+  }
   return t;
 });
 
@@ -45,12 +49,14 @@ export async function getToken(): Promise<string | undefined> {
 }
 
 export async function sf<T>(path: string, o: Opts = {}): Promise<T> {
-  if (!API_BASE_URL) throw new ApiError(500, "API_NOT_CONFIGURED", "API_BASE_URL is not set.");
+  const jar = await cookies();
+  const localeHeader = jar.get(LOCALE_COOKIE)?.value === "bn" ? "bn" : "en";
+  if (!API_BASE_URL) {
+    throw new ApiError(500, "API_NOT_CONFIGURED", tr(localeHeader, "API_BASE_URL is not set.", "সার্ভার কনফিগার করা হয়নি।"));
+  }
   const tenant = await getTenant();
   const reqHeaders = await headers();
   const reqHost = (reqHeaders.get("x-forwarded-host") ?? reqHeaders.get("host") ?? "").split(",")[0].split(":")[0].trim().toLowerCase();
-  const jar = await cookies();
-  const localeHeader = jar.get("dp_locale")?.value === "bn" ? "bn" : "en";
   const h: Record<string, string> = { Accept: "application/json", "Accept-Language": localeHeader, ...o.headers };
   if (reqHost && reqHost !== "localhost" && reqHost !== "127.0.0.1" && !reqHost.endsWith(".localhost")) {
     h["Origin"] = `https://${reqHost}`;
@@ -61,7 +67,7 @@ export async function sf<T>(path: string, o: Opts = {}): Promise<T> {
   if (process.env.STOREFRONT_KEY) h["X-Storefront-Key"] = process.env.STOREFRONT_KEY;
   if (o.auth) {
     const token = jar.get(TOKEN_COOKIE)?.value;
-    if (!token) throw new ApiError(401, "UNAUTHENTICATED", "Please log in.");
+    if (!token) throw new ApiError(401, "UNAUTHENTICATED", tr(localeHeader, "Please log in.", "অনুগ্রহ করে লগইন করুন।"));
     h.Authorization = `Bearer ${token}`;
   }
   const cacheable = o.revalidate !== undefined && !o.auth && (o.method ?? "GET") === "GET";
@@ -75,14 +81,19 @@ export async function sf<T>(path: string, o: Opts = {}): Promise<T> {
       ...(cacheable ? { next: { revalidate: o.revalidate, tags: [`tenant:${tenant}`, ...(o.tags ?? [])] } } : { cache: "no-store" as const }),
     });
   } catch {
-    throw new ApiError(503, "API_UNREACHABLE", "The booking service is unreachable. Please try again.");
+    throw new ApiError(503, "API_UNREACHABLE", tr(localeHeader, "The booking service is unreachable. Please try again.", "বুকিং সার্ভিসে সংযোগ করা যাচ্ছে না। অনুগ্রহ করে আবার চেষ্টা করুন।"));
   }
   const json = (await res.json().catch(() => null)) as
     | { success?: boolean; data?: T; message?: string; code?: string; error?: { code?: string; message?: string }; errors?: Record<string, string[]> }
     | null;
   if (!res.ok || !json || json.success === false) {
     const code = json?.code ?? json?.error?.code ?? (res.status === 401 ? "UNAUTHENTICATED" : `HTTP_${res.status}`);
-    throw new ApiError(res.status, code, json?.error?.message ?? json?.message ?? `Request failed (${res.status})`, json?.errors);
+    throw new ApiError(
+      res.status,
+      code,
+      json?.error?.message ?? json?.message ?? tr(localeHeader, `Request failed (${res.status})`, `অনুরোধ ব্যর্থ হয়েছে (${fmtDigits(res.status, localeHeader)})`),
+      json?.errors,
+    );
   }
   return json.data as T;
 }

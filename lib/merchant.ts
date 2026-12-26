@@ -3,6 +3,7 @@
  * There is no local merchant data: everything comes from the storefront API.
  */
 import { pick } from "./storefront-shared";
+import { fmtDigits, type Locale } from "./i18n";
 
 export interface PaymentOption { code: string; name: string; icon?: string | null }
 export interface MerchantConfig {
@@ -114,4 +115,5 @@ export function merchantCssVars(m: MerchantConfig): Record<string, string> {
   };
 }
 
-export const taka = (n: number) => `৳${(Number(n) || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+export const taka = (n: number, locale?: Locale | string) =>
+  fmtDigits(`৳${(Number(n) || 0).toLocaleString("en-IN", { maximumFractionDigits: 2 })}`, locale);
