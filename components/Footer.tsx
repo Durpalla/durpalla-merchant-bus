@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useSite } from "@/lib/site-context";
-import { policyLabel, tr } from "@/lib/i18n";
+import { fmtDigits, policyLabel, poweredByLabel, tr } from "@/lib/i18n";
 import { Logo } from "./Logo";
 import { PaymentBadges } from "./PaymentBadges";
 
@@ -43,7 +43,7 @@ export function Footer() {
       </div>
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 py-5 text-xs md:flex-row md:items-center md:px-8">
-          <p>© {new Date().getFullYear()} {merchant.name}. {tr(locale, "All rights reserved.", "সর্বস্বত্ব সংরক্ষিত।")} · <a href={merchant.poweredBy.url} className="font-semibold text-inherit">{merchant.poweredBy.label}</a></p>
+          <p>© {fmtDigits(new Date().getFullYear(), locale)} {merchant.name}. {tr(locale, "All rights reserved.", "সর্বস্বত্ব সংরক্ষিত।")} · <a href={merchant.poweredBy.url} className="font-semibold text-inherit">{poweredByLabel(merchant.poweredBy.label, locale)}</a></p>
           <PaymentBadges />
         </div>
       </div>

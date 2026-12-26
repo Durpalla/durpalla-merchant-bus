@@ -93,3 +93,4 @@ export async function getContent(): Promise<TransportContent> {
 }
 
 export { amenityText } from "./amenities";
+export { coachClassLabel, fmtDuration } from "./i18n";

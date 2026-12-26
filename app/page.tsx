@@ -194,7 +194,7 @@ export default async function Home() {
                   <p className="font-display font-bold text-slate-900">{r.from} → {r.to}</p>
                   <div className="mt-2 flex items-center justify-between">
                     {r.fromFare != null ? (
-                      <p className="text-sm font-extrabold text-accent-dark">{tr(locale, "from", "শুরু")} {taka(r.fromFare)}</p>
+                      <p className="text-sm font-extrabold text-accent-dark">{tr(locale, "from", "শুরু")} {taka(r.fromFare, locale)}</p>
                     ) : (
                       <span className="text-xs font-medium text-slate-500">{tr(locale, "Live fares", "লাইভ ভাড়া")}</span>
                     )}
@@ -268,7 +268,7 @@ export default async function Home() {
               <ul className="mt-8 flex flex-wrap gap-2.5 text-sm">
                 {amenities.map((x) => (
                   <li key={x} className="rounded-full bg-white/10 px-4 py-1.5 font-medium ring-1 ring-white/15">
-                    {amenityText(x)}
+                    {amenityText(x, locale)}
                   </li>
                 ))}
               </ul>
@@ -309,7 +309,7 @@ export default async function Home() {
                 </div>
                 <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
                   <p className="font-display text-xl font-extrabold text-accent-dark">
-                    {taka(c.fromFare)}{c.toFare > c.fromFare ? "+" : ""}
+                    {taka(c.fromFare, locale)}{c.toFare > c.fromFare ? "+" : ""}
                   </p>
                   <Link href="/search" className="btn-accent !px-4 !py-2 text-xs">
                     {tr(locale, "Select", "নির্বাচন করুন")}

@@ -1,5 +1,6 @@
 import { pick } from "./storefront-shared";
 import { uiStatus, type BookingDetail, type BookingStatus, type BookingSummary } from "./account";
+import { fmtDigits, genderLabel, tr, type Locale } from "./i18n";
 
 /** Display model for a booking, derived from `GET bookings/{id}` (summary + `details` = Booking::format()). */
 export interface BookingView {
@@ -15,20 +16,31 @@ export interface BookingView {
 
 const s = (v: unknown) => (v == null ? "" : String(v));
 
-function passengerOf(p: unknown): { name: string; meta?: string } {
+function formatMeta(gender: unknown, age: unknown, locale?: Locale | string): string | undefined {
+  const parts = [
+    gender ? (locale === "bn" ? genderLabel(s(gender), locale) : s(gender)) : "",
+    age != null && age !== "" ? fmtDigits(s(age), locale) : "",
+  ].filter(Boolean);
+  return parts.length ? parts.join(", ") : undefined;
+}
+
+function passengerOf(p: unknown, locale?: Locale | string): { name: string; meta?: string } {
   let o = p;
   if (typeof p === "string") { try { o = JSON.parse(p); } catch { return { name: p }; } }
   const name = s(pick(o, "name"));
-  const meta = [pick(o, "gender"), pick(o, "age")].filter(Boolean).join(", ");
-  return { name, meta: meta || undefined };
+  return { name, meta: formatMeta(pick(o, "gender"), pick(o, "age"), locale) };
 }
 
-export function toView(b: BookingSummary | BookingDetail): BookingView {
-  const v = legacyView(b);
+export function toView(b: BookingSummary | BookingDetail, locale?: Locale | string): BookingView {
+  const v = legacyView(b, locale);
   if (b.activity) {
     v.title = b.activity.name || b.vertical;
     v.date = b.activity.date || v.date;
-    v.units = [String(b.activity.quantity) + (b.vertical === "entertainment" ? " tickets" : " guests")];
+    v.units = [
+      locale === "bn"
+        ? `${fmtDigits(b.activity.quantity, locale)} ${b.vertical === "entertainment" ? "টি টিকিট" : "জন অতিথি"}`
+        : String(b.activity.quantity) + (b.vertical === "entertainment" ? " tickets" : " guests"),
+    ];
   }
   // Typed fields from the API (route / room summaries, passengers[]) win over Booking::format() parsing.
   if (b.route) {
@@ -40,18 +52,18 @@ export function toView(b: BookingSummary | BookingDetail): BookingView {
   if (b.room) {
     v.title = b.room.hotelName || v.title;
     v.date = b.room.checkIn || v.date; v.endDate = b.room.checkOut || v.endDate;
-    v.units = [b.room.roomName ? `${b.room.rooms > 1 ? `${b.room.rooms} × ` : ""}${b.room.roomName}` : ""].filter(Boolean);
+    v.units = [b.room.roomName ? `${b.room.rooms > 1 ? `${fmtDigits(b.room.rooms, locale)} × ` : ""}${b.room.roomName}` : ""].filter(Boolean);
     v.guests = { adults: b.room.adults, children: b.room.children };
     v.hotelId = b.room.hotelId;
   }
   if ("passengers" in b && b.passengers?.length) {
-    v.people = b.passengers.filter((p) => p.name).map((p) => ({ name: s(p.name), meta: [p.gender, p.age].filter(Boolean).join(", ") || undefined, unit: p.seat ?? undefined }));
+    v.people = b.passengers.filter((p) => p.name).map((p) => ({ name: s(p.name), meta: formatMeta(p.gender, p.age, locale), unit: p.seat ?? undefined }));
   }
   if ("canReview" in b) v.canReview = Boolean(b.canReview);
   return v;
 }
 
-function legacyView(b: BookingSummary | BookingDetail): BookingView {
+function legacyView(b: BookingSummary | BookingDetail, locale?: Locale | string): BookingView {
   const d = ("details" in b ? b.details : {}) as Record<string, unknown>;
   const hotel = pick<Record<string, unknown>>(d, "hotel");
   const items = (pick<unknown[]>(d, "items") ?? []) as Record<string, unknown>[];
@@ -60,10 +72,10 @@ function legacyView(b: BookingSummary | BookingDetail): BookingView {
   const units = hotel
     ? [s(pick(hotel, "roomType", "room_type"))].filter(Boolean)
     : items.map((i) => s(pick(pick(i, "cabin") ?? {}, "cabinNo", "cabin_no") ?? pick(i, "id"))).filter(Boolean);
-  const people = hotel ? [] : items.map((i) => ({ ...passengerOf(pick(i, "passenger", "passengers")), unit: s(pick(pick(i, "cabin") ?? {}, "cabinNo", "cabin_no")) || undefined })).filter((p) => p.name);
+  const people = hotel ? [] : items.map((i) => ({ ...passengerOf(pick(i, "passenger", "passengers"), locale), unit: s(pick(pick(i, "cabin") ?? {}, "cabinNo", "cabin_no")) || undefined })).filter((p) => p.name);
   const title = hotel
-    ? s(pick(hotel, "name")) || "Hotel stay"
-    : s(pick(first, "routeName", "route_name")) || [pick(trip, "startingPoint", "starting_point"), pick(trip, "endingPoint", "ending_point")].filter(Boolean).join(" → ") || `Booking ${b.pnr ?? b.id}`;
+    ? s(pick(hotel, "name")) || tr(locale, "Hotel stay", "হোটেল অবস্থান")
+    : s(pick(first, "routeName", "route_name")) || [pick(trip, "startingPoint", "starting_point"), pick(trip, "endingPoint", "ending_point")].filter(Boolean).join(" → ") || tr(locale, `Booking ${b.pnr ?? b.id}`, `বুকিং ${b.pnr ?? b.id}`);
   return {
     id: b.id, pnr: b.pnr || b.id, vertical: b.vertical, rawStatus: b.status, status: uiStatus(b.status, b.travelDate),
     title,

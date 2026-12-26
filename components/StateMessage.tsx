@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { tr, type Locale } from "@/lib/i18n";
 
 /** Shared empty / error / "coming soon" block, styled like the site cards. */
 export function StateMessage({ title, body, action, tone = "neutral" }: { title: string; body?: string; action?: { href: string; label: string }; tone?: "neutral" | "error" }) {
@@ -11,14 +12,14 @@ export function StateMessage({ title, body, action, tone = "neutral" }: { title:
   );
 }
 
-export function Skeleton({ lines = 3 }: { lines?: number }) {
+export function Skeleton({ lines = 3, locale }: { lines?: number; locale?: Locale | string }) {
   return (
-    <div className="mx-auto max-w-7xl animate-pulse space-y-4 px-4 py-8 md:px-8" aria-busy="true" aria-label="Loading">
+    <div className="mx-auto max-w-7xl animate-pulse space-y-4 px-4 py-8 md:px-8" aria-busy="true" aria-label={tr(locale, "Loading", "লোড হচ্ছে")}>
       {Array.from({ length: lines }, (_, i) => <div key={i} className="card h-24 bg-slate-100" />)}
     </div>
   );
 }
 
-export function ComingSoon({ what }: { what: string }) {
-  return <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-500">{what}: coming soon</p>;
+export function ComingSoon({ what, locale }: { what: string; locale?: Locale | string }) {
+  return <p className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-500">{what}: {tr(locale, "coming soon", "শীঘ্রই আসছে")}</p>;
 }

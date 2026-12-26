@@ -2,6 +2,8 @@ import { cache } from "react";
 import { redirect } from "next/navigation";
 import { isAuthError, pick, sf } from "./storefront";
 import type { FeeLine } from "./auth-actions";
+import { tr, type Locale } from "./i18n";
+import { getSite } from "./site";
 
 export type Gender = "male" | "female" | "other" | "";
 export interface Customer {
@@ -10,8 +12,8 @@ export interface Customer {
 }
 
 const str = (v: unknown) => (v == null ? "" : String(v));
-export const toCustomer = (r: Record<string, unknown>): Customer => ({
-  id: str(r.id), name: str(r.name) || "Traveller", phone: str(pick(r, "mobile", "phone")),
+export const toCustomer = (r: Record<string, unknown>, locale?: Locale | string): Customer => ({
+  id: str(r.id), name: str(r.name) || tr(locale, "Traveller", "যাত্রী"), phone: str(pick(r, "mobile", "phone")),
   email: str(r.email), avatar: pick<string>(r, "avatar"),
   gender: (["male", "female", "other"].includes(str(r.gender)) ? str(r.gender) : "") as Gender,
   dob: str(r.dob), address: str(r.address), city: str(r.city), nidNo: str(r.nidNo), nidVerified: Boolean(r.nidVerified),
@@ -20,7 +22,11 @@ export const toCustomer = (r: Record<string, unknown>): Customer => ({
 /** GET {tenant}/me, or redirect to /login when there is no valid token for this tenant. */
 export const requireMe = cache(async (next = "/account"): Promise<Customer> => {
   try {
-    return toCustomer(await sf<Record<string, unknown>>("me", { auth: true }));
+    const [raw, site] = await Promise.all([
+      sf<Record<string, unknown>>("me", { auth: true }),
+      getSite().catch(() => null),
+    ]);
+    return toCustomer(raw, site?.locale);
   } catch (e) {
     if (isAuthError(e)) redirect(`/login?next=${encodeURIComponent(next)}`);
     throw e;

@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LoginForm } from "@/components/LoginForm";
+import { getSite } from "@/lib/site";
+import { tr } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Login" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale } = await getSite();
+  return { title: tr(locale, "Login", "লগইন") };
+}
 
 export default function LoginPage() {
   return (

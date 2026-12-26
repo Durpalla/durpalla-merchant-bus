@@ -39,7 +39,7 @@ export function BookingForm({ initial, compact = false, cities = [] }: { initial
   return (
     <form onSubmit={submit} className={compact ? "" : "card border-t-4 border-t-accent p-5 md:p-6"} aria-label={tr(locale, "Search bus tickets", "বাস টিকিট খুঁজুন")}>
       {!compact && <h2 className="mb-3 text-lg font-bold text-brand">{tr(locale, "Book your bus ticket", "বাসের টিকিট বুক করুন")}</h2>}
-      <div className="mb-4 inline-flex rounded-full bg-slate-100 p-1 text-sm" role="radiogroup" aria-label="Trip type">
+      <div className="mb-4 inline-flex rounded-full bg-slate-100 p-1 text-sm" role="radiogroup" aria-label={tr(locale, "Trip type", "ভ্রমণের ধরন")}>
         {[tr(locale, "One way", "একমুখী"), tr(locale, "Round trip", "যাওয়া-আসা")].map((t, i) => (
           <button key={t} type="button" role="radio" aria-checked={round === Boolean(i)} onClick={() => setRound(Boolean(i))}
             className={`rounded-full px-4 py-1.5 font-medium ${round === Boolean(i) ? "bg-brand text-white" : "text-slate-600"}`}>{t}</button>
