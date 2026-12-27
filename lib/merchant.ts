@@ -119,8 +119,8 @@ export function localizeMerchant(m: MerchantConfig, locale: Locale | string): Me
   return { ...m, locale };
 }
 
-/** True when the customer pays the Durpalla gateway charge as a separate line. */
-export const customerPaysFee = (m: MerchantConfig) => m.payments.mode === "durpalla" && m.payments.gatewayFeeBearer === "customer" && m.payments.gatewayFeePercent > 0;
+/** True when the customer pays a payment gateway charge (Durpalla 5% or merchant's own gateway fee %). */
+export const customerPaysFee = (m: MerchantConfig) => m.payments.gatewayFeeBearer === "customer" && m.payments.gatewayFeePercent > 0;
 
 export function merchantCssVars(m: MerchantConfig): Record<string, string> {
   return {
